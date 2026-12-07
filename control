@@ -2,8 +2,7 @@ Package: com.ninebot.autocast.plus
 Name: Ninebot AutoCast Plus
 Version: 1.1.0
 Architecture: iphoneos-arm64
-Description: Launch NinebotDash when dashboard Wi-Fi is detected; configurable bundle-id/subnets with periodic re-launch watchdog.
+Description: Launch NinebotDash when dashboard Wi-Fi is detected; configurable bundle-id/subnets with periodic re-launch watchdog. Pure daemon, no injection, no dependencies.
 Maintainer: operator
 Author: operator
 Section: System/Daemons
-Depends: mobilesubstrate | org.roothide.elide

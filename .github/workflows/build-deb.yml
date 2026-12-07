@@ -7,26 +7,44 @@ on:
 
 jobs:
   build:
-    runs-on: macos-14
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install toolchain deps
-        run: brew install make ldid-procursus
-
-      - name: Setup theos
+      - name: Install toolchain
         run: |
-          git clone --recursive --depth 1 https://github.com/theos/theos.git "$RUNNER_TEMP/theos"
-          echo "THEOS=$RUNNER_TEMP/theos" >> "$GITHUB_ENV"
+          sudo apt-get update
+          sudo apt-get install -y clang lld ldid-util xz-utils
 
-      - name: Build deb
+      - name: Fetch iOS SDK (community mirror, same source theos cross uses)
         run: |
-          export PATH="$(brew --prefix make)/libexec/gnubin:$PATH"
-          make clean
-          make -j2 FINALPACKAGE=1
-          ls -la packages/
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/xybp888/iOS-SDKs.git "$RUNNER_TEMP/ios-sdks"
+          git -C "$RUNNER_TEMP/ios-sdks" sparse-checkout set iPhoneOS16.5.sdk
+          echo "SDK=$RUNNER_TEMP/ios-sdks/iPhoneOS16.5.sdk" >> "$GITHUB_ENV"
+
+      - name: Compile arm64e Mach-O
+        run: |
+          clang --version
+          clang -target arm64e-apple-ios14.0 -miphoneos-version-min=14.0 \
+            -isysroot "$SDK" -fuse-ld=lld -Os -Wall -Wno-deprecated-declarations \
+            -framework CoreFoundation -o ninebotautocast main.c
+          file ninebotautocast
+          ldid -Sent.plist ninebotautocast
+          echo '--- entitlement after signing ---'
+          ldid -d ninebotautocast || true
+
+      - name: Package deb
+        run: |
+          PKG="$RUNNER_TEMP/pkg"
+          mkdir -p "$PKG/DEBIAN" "$PKG/usr/bin" "$PKG/Library/LaunchDaemons"
+          install -m 755 ninebotautocast "$PKG/usr/bin/ninebotautocast"
+          install -m 644 com.ninebot.autocast.plus.plist "$PKG/Library/LaunchDaemons/"
+          install -m 775 postinst prerm "$PKG/DEBIAN/"
+          install -m 644 control "$PKG/DEBIAN/control"
+          dpkg-deb --root-owner-group -Zgzip --build "$PKG" ninebot-autocast-plus_1.1.0_iphoneos-arm64.deb
+          ls -la *.deb
 
       - uses: actions/upload-artifact@v4
         with:
           name: ninebot-autocast-plus-deb
-          path: packages/*.deb
+          path: '*.deb'
