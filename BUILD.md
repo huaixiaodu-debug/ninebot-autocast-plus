@@ -50,7 +50,7 @@ dpkg -i com.ninebot.autocast.plus_1.1.1_iphoneos-arm64e.deb
 ```bash
 pgrep -fl ninebotautocast
 tail -5 /var/log/ninebotautocast.log
-# 应看到: daemon started v1.1.0 bundle=com.zyfzsi.ninebotdash ... sbs=1
+# 应看到: daemon started v1.1.1 bundle=com.zyfzsi.ninebotdash ... sbs=1
 ```
 
 ## 常用调参（改 plist 后 `launchctl kickstart -k system/com.ninebot.autocast.plus`）

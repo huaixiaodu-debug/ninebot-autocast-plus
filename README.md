@@ -22,7 +22,7 @@
 
 ```
 tail -5 /var/log/ninebotautocast.log
-# daemon started v1.1.0 bundle=com.zyfzsi.ninebotdash ... sbs=1
+# daemon started v1.1.1 bundle=com.zyfzsi.ninebotdash ... sbs=1
 ```
 
 ## 锁屏全自动的完整前提（App 侧，缺一条就不动）

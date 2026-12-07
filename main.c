@@ -162,7 +162,7 @@ int main(int argc, const char **argv) {
 
     char nets[NET_LEN * MAX_NETS + 8] = {0};
     for (int i = 0; i < g_nnet; i++) { strcat(nets, g_nets[i]); if (i + 1 < g_nnet) strcat(nets, ","); }
-    logboth("daemon started v1.1.0 bundle=%s app=%s nets=%s interval=%.0fs relaunch=%ds log=%s sbs=%d",
+    logboth("daemon started v1.1.1 bundle=%s app=%s nets=%s interval=%.0fs relaunch=%ds log=%s sbs=%d",
             g_bundle, g_appname, nets, g_interval, g_relaunch, g_logfile, sb ? 1 : 0);
     if (!sb) logboth("FATAL: SpringBoardServices 加载失败，无法拉起 App");
 
