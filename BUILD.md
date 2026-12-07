@@ -12,27 +12,31 @@
 
 ## 构建（任选其一）
 
-**Mac（推荐）**：装 theos 后
+**GitHub Actions（零环境，推荐）**：仓库页 → Actions → "build-deb" → Run workflow，
+约 2 分钟出 artifact `ninebot-autocast-plus-deb`，下载解压即得
+`ninebot-autocast-plus_1.1.0_iphoneos-arm64.deb`（arm64 Mach-O，adhoc 签名含 entitlements，已验证）。
+CI 在 ubuntu runner 上交叉编译：clang + lld + xybp888 iOS SDK + ProcursusTeam/ldid。
+
+**Mac（theos）**：
 ```bash
 export THEOS=~/theos
-cd plus && make clean && make package
-# 产物在 packages/com.ninebot.autocast.plus_1.1.0_iphoneos-arm64.deb
+make clean && make package
+# 产物在 packages/ 下的 .deb
 ```
 
-**手机端（roothide + NewTerm）**：
+**手机端（roothide + NewTerm，理论可行，缺 SDK 时别折腾，直接用 CI 产物）**：
 ```bash
 sudo -i
-apt install make perl wget   # theos 依赖
+apt install make perl wget git
 git clone --recursive https://github.com/theos/theos.git /opt/theos
 export THEOS=/opt/theos PATH=$PATH:$THEOS/bin
-cd plus目录 && make clean && make package
+cd 仓库目录 && make clean && make package
 ```
-手机端缺 SDK 时：`make SDK="iphoneos" TARGET=iphone`，或直接把 Mac 编好的 deb 传到手机装。
 
 ## 安装
 
 ```bash
-dpkg -i com.ninebot.autocast.plus_1.1.0_iphoneos-arm64.deb
+dpkg -i ninebot-autocast-plus_1.1.0_iphoneos-arm64.deb
 # postinst 自动 bootout 原版并加载 plus；原版包可保留作回退（卸载 plus 即恢复）
 ```
 
@@ -53,4 +57,9 @@ tail -5 /var/log/ninebotautocast.log
 
 ## 签名说明
 
-theos 用 `ent.plist`（platform-application + springboard.launchapplications + 无沙盒）以 adhoc 方式签名，与原版同级别，roothide 下即可用。若装后 `launchctl print` 显示 EXC_RESOURCE/signal 9，是 iOS 更新后信任缓存问题：重装本 deb（postinst 重跑签名链）即可。
+二进制在打包时已用 `ent.plist`（platform-application + springboard.launchapplications + 无沙盒）adhoc 签名（CI 里 ldid 完成，已校验签名 blob 含 entitlements），与原版同级别，roothide 下即可用。本 deb 自带授权文件于 `/usr/share/ninebot-autocast-plus/ent.plist`。若 iOS 大版本更新后进程被 signal 9：手机 NewTerm 里 `sudo` 执行一次
+```bash
+ldid -S/usr/share/ninebot-autocast-plus/ent.plist /usr/bin/ninebotautocast
+launchctl kickstart -k system/com.ninebot.autocast.plus
+```
+或重新 dpkg -i 本 deb 亦可。

@@ -43,9 +43,10 @@ jobs:
       - name: Package deb
         run: |
           PKG="$RUNNER_TEMP/pkg"
-          mkdir -p "$PKG/DEBIAN" "$PKG/usr/bin" "$PKG/Library/LaunchDaemons"
+          mkdir -p "$PKG/DEBIAN" "$PKG/usr/bin" "$PKG/Library/LaunchDaemons" "$PKG/usr/share/ninebot-autocast-plus"
           install -m 755 ninebotautocast "$PKG/usr/bin/ninebotautocast"
           install -m 644 com.ninebot.autocast.plus.plist "$PKG/Library/LaunchDaemons/"
+          install -m 644 ent.plist "$PKG/usr/share/ninebot-autocast-plus/ent.plist"
           install -m 775 postinst prerm "$PKG/DEBIAN/"
           install -m 644 control "$PKG/DEBIAN/control"
           dpkg-deb --root-owner-group -Zgzip --build "$PKG" ninebot-autocast-plus_1.1.0_iphoneos-arm64.deb
