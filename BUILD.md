@@ -14,7 +14,7 @@
 
 **GitHub Actions（零环境，推荐）**：仓库页 → Actions → "build-deb" → Run workflow，
 约 2 分钟出 artifact `ninebot-autocast-plus-deb`，下载解压即得
-`ninebot-autocast-plus_1.1.0_iphoneos-arm64.deb`（arm64 Mach-O，adhoc 签名含 entitlements，已验证）。
+`com.ninebot.autocast.plus_1.1.1_iphoneos-arm64e.deb`（arm64e Mach-O，adhoc 签名含 entitlements，已验证）。
 CI 在 ubuntu runner 上交叉编译：clang + lld + xybp888 iOS SDK + ProcursusTeam/ldid。
 
 **Mac（theos）**：
@@ -36,9 +36,14 @@ cd 仓库目录 && make clean && make package
 ## 安装
 
 ```bash
-dpkg -i ninebot-autocast-plus_1.1.0_iphoneos-arm64.deb
+dpkg -i com.ninebot.autocast.plus_1.1.1_iphoneos-arm64e.deb
 # postinst 自动 bootout 原版并加载 plus；原版包可保留作回退（卸载 plus 即恢复）
 ```
+
+> **roothide 注意**：包内必须保持 `Library/`、`usr/` 平铺（dpkg 自动映射进 /var/jb）。
+> 不要给包内容套 `rootfs/` 前缀——/rootfs 是只读真实系统分区，会报
+> `unable to create '/rootfs/...': Read-only file system`。
+> 若之前装过半成品：`dpkg -r com.ninebot.autocast.plus` 后再装。
 
 ## 装后自检
 

@@ -49,7 +49,7 @@ jobs:
           install -m 644 ent.plist "$PKG/usr/share/ninebot-autocast-plus/ent.plist"
           install -m 775 postinst prerm "$PKG/DEBIAN/"
           install -m 644 control "$PKG/DEBIAN/control"
-          dpkg-deb --root-owner-group -Zgzip --build "$PKG" ninebot-autocast-plus_1.1.0_iphoneos-arm64.deb
+          dpkg-deb --root-owner-group -Zgzip --build "$PKG" com.ninebot.autocast.plus_1.1.1_iphoneos-arm64e.deb
           ls -la *.deb
 
       - uses: actions/upload-artifact@v4

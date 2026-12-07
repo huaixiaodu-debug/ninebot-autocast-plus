@@ -1,5 +1,10 @@
 #!/bin/bash
-# 卸载前：停掉守护并清残留
-launchctl bootout system/com.ninebot.autocast 2>/dev/null
-pkill -f 'ninebotautocast' 2>/dev/null
+# Ninebot AutoCast Plus - pre-remove：卸载前停掉守护，并尝试恢复原版
+launchctl bootout system/com.ninebot.autocast.plus 2>/dev/null \
+  || launchctl unload -w /Library/LaunchDaemons/com.ninebot.autocast.plus.plist 2>/dev/null \
+  || true
+pkill -x ninebotautocast 2>/dev/null || true
+if [ -f /Library/LaunchDaemons/com.ninebot.autocast.plist ]; then
+  launchctl bootstrap system /Library/LaunchDaemons/com.ninebot.autocast.plist 2>/dev/null || true
+fi
 exit 0
