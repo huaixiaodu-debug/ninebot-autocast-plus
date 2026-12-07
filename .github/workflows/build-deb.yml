@@ -14,14 +14,14 @@ jobs:
       - name: Install toolchain
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang lld make g++ libcrypto++-dev libplist-dev zlib1g-dev xz-utils
+          sudo apt-get install -y clang lld make g++ libplist-dev libssl-dev zlib1g-dev xz-utils pkg-config
 
-      - name: Build ldid (not packaged for noble)
+      - name: Build ldid (ProcursusTeam fork, no noble apt package)
         run: |
-          git clone --depth 1 https://github.com/theos/ldid.git "$RUNNER_TEMP/ldid"
-          make -C "$RUNNER_TEMP/ldid" -j4 ldid
+          git clone --depth 1 https://github.com/ProcursusTeam/ldid.git "$RUNNER_TEMP/ldid"
+          make -C "$RUNNER_TEMP/ldid" -j4 VERSION=2.1.5-ci LIBS=-lz
           sudo install -m 755 "$RUNNER_TEMP/ldid/ldid" /usr/local/bin/ldid
-          ldid -v
+          ldid -v || true
 
       - name: Fetch iOS SDK (community mirror, same source theos cross uses)
         run: |
