@@ -1,0 +1,32 @@
+name: build-deb
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install toolchain deps
+        run: brew install make ldid-procursus
+
+      - name: Setup theos
+        run: |
+          git clone --recursive --depth 1 https://github.com/theos/theos.git "$RUNNER_TEMP/theos"
+          echo "THEOS=$RUNNER_TEMP/theos" >> "$GITHUB_ENV"
+
+      - name: Build deb
+        run: |
+          export PATH="$(brew --prefix make)/libexec/gnubin:$PATH"
+          make clean
+          make -j2 FINALPACKAGE=1
+          ls -la packages/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ninebot-autocast-plus-deb
+          path: packages/*.deb

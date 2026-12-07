@@ -1,0 +1,10 @@
+#!/bin/bash
+# 安装后：停掉原版守护（label: com.ninebot.autocast），再加载加固版
+# roothide 上 dpkg 会处理 /var/jb 路径映射，plist 里保持 /usr/bin 虚拟路径即可
+pkill -f 'ninebotautocast' 2>/dev/null
+launchctl bootout system/com.ninebot.autocast 2>/dev/null
+launchctl bootout system/com.ninebot.autocast.plus 2>/dev/null
+sleep 1
+PLIST=$(find /var/jb /Library -maxdepth 4 -name 'com.ninebot.autocast.plus.plist' 2>/dev/null | head -1)
+[ -n "$PLIST" ] && launchctl bootstrap system "$PLIST"
+exit 0

@@ -1,0 +1,5 @@
+#!/bin/bash
+# 卸载前：停掉守护并清残留
+launchctl bootout system/com.ninebot.autocast 2>/dev/null
+pkill -f 'ninebotautocast' 2>/dev/null
+exit 0
